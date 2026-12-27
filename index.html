@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101214" />
+  <title>STAGE TIME — Show Control</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="access-gate" id="accessGate">
+        <div class="access-card" id="accessCard">
+       <div class="brand-mark">S</div>
+       <div class="eyebrow">STAGE TIME · SHOW ACCESS</div>
+       <h1>Welcome to the show</h1>
+       <p>Enter the show access code to view the live timer, or sign in as an admin to manage cues and run the show.</p>
+       <form id="accessForm">
+         <div id="audienceLoginPanel">
+           <label class="field-label" for="accessCodeInput">SHOW ACCESS CODE</label>
+           <input id="accessCodeInput" type="password" autocomplete="current-password" required placeholder="Enter your show access code" />
+           <div class="access-actions">
+             <button class="button button-primary" id="unlockAccessButton" type="submit">Audience view</button>
+             <button class="button button-secondary" id="showAdminLogin" type="button">Admin login</button>
+           </div>
+         </div>
+       </form>
+       <form id="adminLoginForm" class="hidden">
+         <label class="field-label" for="adminEmailInput">ADMIN EMAIL</label>
+         <input id="adminEmailInput" type="email" autocomplete="username" required placeholder="you@example.com" />
+         <label class="field-label" for="adminPasswordInput" style="margin-top:12px">PASSWORD</label>
+         <input id="adminPasswordInput" type="password" autocomplete="current-password" required placeholder="Your admin password" />
+         <div class="access-actions">
+                       <button class="button button-primary" id="adminLoginButton" type="submit">Sign in to dashboard</button>
+            <button class="button button-secondary" id="createAdminAccount" type="button">Make account</button>
+            <button class="button button-secondary" id="backToAudienceLogin" type="button">Back</button>
+         </div>
+       </form>
+       <div class="supabase-status" id="accessStatus" role="status" aria-live="polite">Audience access uses the show code. Admin access uses your Supabase email and password.</div>
+     </div>
+  </div>
+  <section class="audience-view hidden" id="audienceView" aria-live="polite">
+    <div class="audience-brand"><span class="brand-mark">S</span><span>STAGE <b>TIME</b></span></div>
+    <div class="audience-live-status" id="audienceStatus">SHOW TIMER</div>
+    <h1 id="audienceCueTitle">Ready when you are</h1>
+    <div class="audience-timer" id="audienceTimerDisplay">00:00</div>
+    <div class="audience-branches hidden" id="audienceBranches"></div>
+         <div class="audience-clock" id="audienceClock">--:--</div>
+    <div class="audience-scene-badge" id="audienceSceneBadge" aria-live="polite"><span id="audienceSceneNumber">SCENE 01</span><strong id="audienceSceneName">Ready when you are</strong></div>
+     <div class="audience-connection" id="audienceConnection" role="status">Connecting to show…</div>
+   </section>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" aria-label="Stage Time home"><span class="brand-mark">S</span><span>STAGE <b>TIME</b><small>SHOW CONTROL</small></span></a>
+      <div class="nav-label">CONTROL ROOM</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+        <button class="nav-item" data-page="timers"><span class="nav-icon">◷</span>Timers</button>
+        <button class="nav-item" data-page="live-control"><span class="nav-icon">◉</span>Live Control</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection"><span class="connection-dot"></span><span>LOCAL SYSTEM <small>All data saved on this device</small></span></div>
+        <button class="settings-link" data-page="settings"><span>⚙</span> Settings</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><div class="eyebrow" id="pageEyebrow">SHOW OVERVIEW</div><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="topbar-right"><div class="live-clock"><span class="clock-dot"></span><span id="clock">--:--:--</span><small>LOCAL TIME</small></div><button class="mode-pill" id="modePill"><span class="mode-dot"></span><span id="modeLabel">REHEARSAL</span></button></div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="banner warning hidden" id="recoveryBanner"><span class="banner-icon">!</span><div><strong>INTERruption detected</strong><p id="recoveryMessage">Review the recovered timer state before continuing.</p></div><button class="icon-button" id="dismissRecovery" aria-label="Dismiss">×</button></div>
+        <div class="banner warning hidden" id="cueWarningBanner"><span class="banner-icon">!</span><div><strong>Cue ending soon</strong><p id="cueWarningMessage">The current cue is nearly complete.</p></div><button class="icon-button" id="dismissCueWarning" aria-label="Dismiss cue warning">×</button></div>
+        <div class="banner warning hidden" id="missedBanner"><span class="banner-icon">!</span><div><strong>Scheduled start was missed</strong><p id="missedMessage">No timer was started automatically. Choose how to proceed in Show Control.</p></div><button class="nav-cta" data-page="timers">Review start</button></div>
+        <div class="dashboard-grid">
+          <section class="panel hero-panel">
+            <div class="panel-heading"><div><div class="eyebrow">CURRENT TIMER</div><h2 id="activeTitle">Ready when you are</h2></div><span class="status-badge" id="timerStatus"><i></i> STANDBY</span></div>
+            <div class="timer-display" id="mainTimer">00:00</div>
+            <div class="timer-caption"><span id="timerCaption">Sequence ready</span><span id="branchLabel" class="branch-label hidden"></span></div>
+            <div class="progress-track"><div class="progress-fill" id="timerProgress"></div><span class="progress-marker" id="thresholdMarker"></span></div>
+            <div class="timer-meta"><span id="elapsedText">ELAPSED <b>00:00</b></span><span id="remainingText">REMAINING <b>—</b></span></div>
+            <div class="hero-controls" id="heroControls">
+              <button class="button button-primary" id="startButton"><span>▶</span> Start</button>
+              <button class="button button-secondary" id="pauseButton" disabled>Ⅱ Pause</button>
+              <button class="button button-secondary" id="resumeButton" disabled>▶ Resume</button>
+              <button class="button button-quiet" id="skipButton" disabled>Skip ↗</button>
+              <button class="button button-danger hold-control-button" id="holdButton" disabled>Ⅱ Activate HOLD</button>
+            </div>
+            <button class="button button-secondary fullscreen-show-button" id="fullscreenButton" aria-pressed="false">⛶ Full-screen show</button>
+            <div class="mode-card dashboard-mode-card"><div><strong id="modeCardTitle">REHEARSAL MODE</strong><span id="modeCardDescription">Timer actions ask for confirmation. Setup edits save directly.</span></div><button class="toggle" id="liveToggle" aria-label="Toggle Live mode" aria-pressed="false"><span></span></button></div>
+            <div class="branch-operator-controls hidden" id="branchOperatorControls" aria-label="Branch controls"></div>
+          </section>
+          <section class="side-stack">
+            <article class="panel next-panel"><div class="eyebrow">UP NEXT <span class="eyebrow-line"></span></div><div class="next-title" id="nextTitle">—</div><div class="next-foot"><span id="nextDuration">No timer queued</span><span class="next-index" id="nextIndex">—</span></div></article>
+            <details class="dashboard-details time-tools"><summary><span class="eyebrow">OPTIONAL TOOLS</span><strong>Stopwatch & target countdown</strong><span class="details-chevron">⌄</span></summary><div class="time-tools-content">
+              <article class="panel clock-panel"><div class="panel-heading"><div><div class="eyebrow">STOPWATCH</div><h3>Elapsed time</h3></div><span class="mini-icon">◷</span></div><div class="stopwatch-time" id="stopwatchDisplay">00:00:00</div><div class="small-controls"><button class="text-button" id="stopwatchToggle">Start stopwatch</button><button class="text-button subdued" id="stopwatchReset">Reset</button></div></article>
+              <article class="panel countdown-panel"><div class="panel-heading"><div><div class="eyebrow">COUNTDOWN TO</div><h3>Target time</h3></div><span class="mini-icon">⌛</span></div><div class="stopwatch-time countdown-display" id="targetCountdown">--:--:--</div><label class="field-label" for="countdownTarget">LOCAL TIME</label><div class="target-controls"><input id="countdownTarget" type="time" aria-label="Choose a time to count down to" /><button class="text-button" id="setTargetCountdown">Set</button></div><div class="countdown-caption" id="countdownCaption">Choose a time to start a countdown.</div><button class="text-button subdued clear-countdown" id="clearTargetCountdown">Clear countdown</button></article>
+            </div></details>
+          </section>
+          <section class="panel sequence-panel"><div class="panel-heading"><div><div class="eyebrow">RUNNING ORDER</div><h3>Show sequence</h3></div><button class="text-button" data-page="timers">Edit cues <span>↗</span></button></div><div class="sequence-list" id="sequenceList"></div></section>
+          <details class="panel dashboard-details stats-panel"><summary><span class="eyebrow">SHOW STATUS</span><strong>Progress, counter & schedule</strong><span class="details-chevron">⌄</span></summary><div class="stats-content"><div class="panel-heading"><div><div class="eyebrow">SHOW STATUS</div><h3>At a glance</h3></div><span class="mini-icon">⌁</span></div><div class="progress-summary"><div class="summary-number" id="showProgress">0<span>%</span></div><div class="summary-copy"><strong>Show progress</strong><span id="progressDetail">0 of 0 cues complete</span></div></div><div class="summary-divider"></div><div class="summary-row"><span>RUN COUNTER</span><div class="counter-controls"><button id="counterMinus" aria-label="Decrease counter">−</button><b id="runCounter">0</b><button id="counterPlus" aria-label="Increase counter">+</button></div></div><div class="summary-row"><span>SCHEDULED START</span><b class="summary-value" id="scheduledDisplay">Not set</b></div><div class="summary-row"><span>ACTIVE BRANCH</span><b class="summary-value" id="activeBranchSummary">—</b></div></div></details>
+        </div>
+        <section class="panel single-screen-panel"><div class="panel-heading"><div><div class="eyebrow">ONE-SCREEN OUTPUT PREVIEW</div><h3>Current cue fallback</h3></div><span class="status-badge" id="screenConnectionBadge"><i></i> LOCAL PREVIEW · REHEARSAL</span></div><p class="panel-description">Shows the current cue and timer, including the split-screen branch layout. This preview stays visible as the fallback; no external display is paired.</p><div class="single-screen-frame" id="singleScreenFrame" aria-live="polite"></div></section>
+      </section>
+
+      <section class="page live-control-page" id="page-live-control">
+        <header class="live-control-header">
+          <div><div class="eyebrow">ADMIN · REAL-TIME SHOW OPERATIONS</div><h1>Live Show Control</h1><p>Monitor the audience view, scene-control device, and full running order.</p></div>
+          <button class="button button-secondary" data-page="dashboard">Exit Live Control</button>
+        </header>
+        <div class="live-control-grid">
+          <section class="panel live-device-panel">
+            <div class="panel-heading"><div><div class="eyebrow">SCENE CONTROL DEVICE</div><h2 id="liveDeviceName">No device designated</h2></div><span class="live-device-status" id="liveDeviceState"><i></i> NOT ASSIGNED</span></div>
+            <div class="live-device-metrics"><div><span>LAST CHECK-IN</span><strong id="liveLastCheckin">—</strong></div><div class="heartbeat-metric"><span>HEARTBEAT</span><strong><i id="liveHeartbeatPulse"></i><b id="liveHeartbeatText">Waiting for device</b></strong></div></div>
+            <div class="live-device-assignment"><label class="field-label" for="liveSceneControlDevice">DESIGNATED DEVICE</label><div><select id="liveSceneControlDevice"><option value="">No device designated</option></select><button class="button button-primary" id="saveLiveSceneControlDevice" type="button">Save device</button></div></div>
+            <p class="live-control-hint">The designated device remains a normal audience display. Use its arrow keys to change scenes for every connected display.</p>
+          </section>
+          <section class="panel live-progress-panel"><div class="eyebrow">SHOW PROGRESS</div><div class="live-progress-heading"><strong id="liveProgressPercent">0%</strong><span id="liveProgressDetail">0 of 0 cues complete</span></div><div class="live-show-progress"><span id="liveProgressFill"></span></div><div class="live-up-next"><span>UP NEXT</span><strong id="liveUpNext">No cue queued</strong></div></section>
+          <section class="panel live-preview-panel"><div class="panel-heading"><div><div class="eyebrow">AUDIENCE OUTPUT</div><h2>Live preview</h2></div><span class="status-badge" id="livePreviewMode"><i></i> SYNCED VIEW</span></div><div class="single-screen-frame live-preview-frame" id="livePreview" aria-live="polite"></div><div class="live-scene-footer"><span id="liveCurrentScene">SCENE 01 · Ready when you are</span><span>Preview updates with the show state</span></div></section>
+          <section class="panel live-order-panel"><div class="panel-heading"><div><div class="eyebrow">COMPLETE RUNNING ORDER</div><h2>Show cues</h2></div><button class="text-button" data-page="timers">Edit cue setup ↗</button></div><div class="live-cue-list" id="liveCueList"></div></section>
+          <section class="panel live-timer-panel"><div class="panel-heading"><div><div class="eyebrow">TIMER MANAGEMENT</div><h2>Current cue controls</h2></div><span class="status-badge" id="liveTimerStatus"><i></i> STANDBY</span></div><div class="live-timer-controls"><button class="button button-primary" data-live-action="start">▶ Start</button><button class="button button-secondary" data-live-action="pause">Ⅱ Pause</button><button class="button button-secondary" data-live-action="resume">▶ Resume</button><button class="button button-quiet" data-live-action="skip">Skip ↗</button><button class="button button-danger" data-live-action="hold">Ⅱ Activate HOLD</button></div><div class="live-timer-readout"><span>CURRENT TIMER</span><strong id="liveTimerTitle">Ready when you are</strong><b id="liveTimerValue">00:00</b></div><p class="live-control-hint">Timer actions use the existing show-control confirmations and progression rules.</p></section>
+        </div>
+      </section>
+
+      <section class="page" id="page-timers">
+        <div class="page-intro"><div><div class="eyebrow">CUES & SCHEDULE</div><h2>Edit timers</h2><p>Manage cues, their order, and whether each one advances automatically.</p></div><button class="button button-primary" id="addTimerButton">＋ Add cue</button></div>
+        <div class="notice"><span>◈</span><p>Changes are saved automatically. Cue settings and order are locked during LIVE mode or while a cue is active.</p></div>
+        <div class="timer-library" id="timerLibrary"></div>
+        <section class="panel schedule-panel timer-schedule-panel"><div class="panel-heading"><div><div class="eyebrow">SCHEDULE</div><h3>Scheduled start time</h3></div><span class="mini-icon">◷</span></div><p class="panel-description">The first cue starts at this exact local time. A missed start always requires an operator decision.</p><div class="schedule-controls"><label class="field-label" for="scheduledInput">DATE & TIME</label><input id="scheduledInput" type="datetime-local" /><button class="button button-secondary" id="saveSchedule">Save scheduled start</button></div><div class="scheduled-note" id="scheduleNote">No scheduled start is set.</div><button class="button button-primary full-button" id="sequenceStartButton">Start sequence now</button><div class="quiet-note">Starting now overrides the scheduled start for this run.</div></section>
+        <section class="panel sequence-editor timer-order-panel"><div class="panel-heading"><div><div class="eyebrow">RUNNING ORDER</div><h3>Cue order</h3></div><button class="text-button" id="resetSequence">Reset sequence</button></div><p class="panel-description">Drag cues to set the running order. All cues in the timer list belong to this sequence.</p><div id="sequenceEditorList" class="editor-list"></div></section>
+        <section class="panel branch-settings timer-branch-panel"><div class="panel-heading"><div><div class="eyebrow">BRANCH CUES</div><h3>Completion rule</h3></div></div><p class="panel-description">Choose when a split cue advances after its branches complete.</p><label class="field-label" for="branchRule">BRANCH COMPLETION</label><select id="branchRule"><option value="both">Both branches must finish</option><option value="either">Either branch finishes</option><option value="manual">Operator advances manually</option></select><div class="rule-preview"><span>↳</span><span id="ruleDescription">The next cue starts when both paths are complete.</span></div></section>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-intro"><div><div class="eyebrow">PREFERENCES & DATA</div><h2>Settings</h2><p>Local-first controls for your operating environment.</p></div><span class="local-badge"><span class="connection-dot"></span> LOCAL STORAGE</span></div>
+        <div class="settings-grid">
+          <section class="panel settings-panel"><div class="eyebrow">APPEARANCE</div><h3>Display preferences</h3><div class="setting-row"><div><strong>High contrast timer</strong><span>Increase timer brightness for distant viewing.</span></div><button class="toggle setting-toggle" data-setting="highContrast" aria-label="Toggle high contrast"><span></span></button></div><div class="setting-row"><div><strong>Show progress bar</strong><span>Display cue progress on the dashboard.</span></div><button class="toggle setting-toggle" data-setting="showProgress" aria-label="Toggle progress bar"><span></span></button></div><div class="setting-row"><div><strong>Sound alerts</strong><span>Play a soft tone when a cue completes.</span></div><button class="toggle setting-toggle" data-setting="sound" aria-label="Toggle sound alerts"><span></span></button></div><div class="setting-row"><div><strong>Cue warning sound</strong><span>Play a tone when a cue reaches its warning point.</span></div><button class="toggle setting-toggle" data-setting="warningSound" aria-label="Toggle cue warning sound"><span></span></button></div></section>
+          <section class="panel settings-panel supabase-panel"><div class="eyebrow">CLOUD CONNECTION</div><h3>Supabase</h3><p class="panel-description">Save your project connection locally. Audience access is protected by the show code; dashboard access and shared-state editing require an authorized Supabase admin account.</p><label class="field-label" for="supabaseUrl">PROJECT URL</label><input id="supabaseUrl" type="url" autocomplete="url" value="https://ftmozdgadaixmjdgpjhg.supabase.co" placeholder="https://your-project.supabase.co" /><label class="field-label supabase-key-label" for="supabaseKey">PUBLISHABLE KEY</label><input id="supabaseKey" type="password" autocomplete="off" value="sb_publishable_dEx65eDmMaT2QimfJGhU7A_ZH7VJcfu" placeholder="sb_publishable_…" /><div class="setting-row cloud-sync-row"><div><strong>Sync show across devices</strong><span>Audience access is read-only; shared-state edits require admin sign-in.</span></div><button class="toggle" id="cloudSyncToggle" aria-label="Toggle cross-device sync" aria-pressed="false"><span></span></button></div><div class="supabase-actions"><button class="button button-secondary" id="saveSupabase">Save connection</button><button class="button button-primary" id="testSupabase">Test connection</button><button class="button button-secondary" id="syncNow">Sync now</button></div><div class="supabase-status" id="supabaseStatus" role="status" aria-live="polite">Connection settings are stored on this device only.</div><section class="display-monitor" id="displayMonitor" hidden aria-live="polite"><h4>Connected displays</h4><p class="panel-description">Displays check in every 15 seconds. If the admin device disconnects, active audience displays keep advancing the current timer locally.</p><div id="displayMonitorStatus" class="supabase-status">Sign in as admin to view connected displays.</div><div id="displayList" class="display-list"></div><div class="scene-control-settings"><h4>Scene Control Device</h4><p class="panel-description">Choose a connected or recently seen audience display. Only that device can change scenes with the arrow keys.</p><label class="field-label" for="sceneControlDevice">DESIGNATED DEVICE</label><select id="sceneControlDevice"><option value="">No device designated</option></select><button class="button button-secondary full-button" id="saveSceneControlDevice" type="button">Save Scene Control Device</button><div class="supabase-status" id="sceneControlStatus" role="status" aria-live="polite">Sign in as admin to designate a scene control device.</div></div></section><div class="room-code-settings"><h4>Audience room code</h4><p class="panel-description">Set the code audience members enter to view the timer. Only signed-in admins can change it.</p><label class="field-label" for="roomCodeInput">NEW ROOM CODE</label><input id="roomCodeInput" type="password" autocomplete="new-password" minlength="6" placeholder="Enter a new room code" /><button class="button button-secondary full-button" id="saveRoomCode">Update room code</button><div class="supabase-status" id="roomCodeStatus" role="status" aria-live="polite">Sign in as an admin to change the room code. Requires the room-code SQL function in Supabase.</div></div><button class="button button-secondary full-button hidden" id="logoutAdmin" type="button">Log out of admin account</button><button class="button button-quiet full-button" id="lockAccessCode">Lock this show</button></section>
+          <section class="panel settings-panel"><div class="eyebrow">DATA MANAGEMENT</div><h3>Backups & recovery</h3><p class="panel-description">Your show data is saved automatically on this device. Backups remain local.</p><div class="data-actions"><button class="button button-secondary" id="backupButton">Download backup</button><button class="button button-secondary" id="restoreButton">Restore backup</button><input type="file" id="restoreFile" accept="application/json,.json" hidden /></div><div class="setting-row"><div><strong>Last saved</strong><span id="lastSaved">Just now</span></div><span class="saved-indicator"><i></i> SAVED</span></div></section>
+          <section class="panel settings-panel advanced-panel"><button class="advanced-toggle" id="advancedToggle"><span><span class="eyebrow">ADVANCED</span><strong>Logs & session history</strong></span><span class="chevron">⌄</span></button><div class="advanced-content hidden" id="advancedContent"><p class="panel-description">Local event history. Entries are timestamped automatically.</p><div class="log-filters"><input id="logSearch" type="search" placeholder="Search logs…" aria-label="Search logs" /><select id="logFilter" aria-label="Filter logs"><option value="all">All events</option><option value="timer">Timer events</option><option value="sequence">Sequence events</option><option value="system">System events</option></select></div><div class="log-list" id="logList"></div><div class="session-history"><div class="eyebrow">SESSION HISTORY</div><div id="sessionHistory">No sessions recorded.</div></div></div></section>
+        </div>
+      </section>
+    </main>
+  </div>
+  <button class="corner-lock-button hidden" id="cornerLockButton" type="button">Lock show</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="confirm-dialog"><div class="modal-icon">!</div><div class="eyebrow">OPERATOR CONFIRMATION</div><h2 id="modalTitle">Confirm action?</h2><p id="modalMessage"></p><div class="modal-actions"><button class="button button-secondary" id="cancelAction">Cancel</button><button class="button button-primary" id="confirmAction">Confirm</button></div></div></div>
+  <script src="script.js"></script>
+</body>
+</html>
